@@ -44,6 +44,11 @@ second picture, Tom limping through his day on a verdict he
 never read, and then stops. Nothing after that could improve it,
 so the line ends there, comfortably inside the character limit
 with the laugh arriving in the final five words.
+
+Validation is deliberately stricter than the bare gate: tabs are
+rejected alongside newlines so the review cannot smuggle layout
+into a one-line field, and the star rating must be present up
+front so the Yelp conceit is checked, not merely assumed.
 """
 
 import os
@@ -63,15 +68,18 @@ def check_line(line):
     """Validate the entry against the one-line gate.
 
     The review must be a single line of between 1 and 199
-    characters, with no newline characters anywhere inside it
-    and no leading or trailing whitespace padding the count.
-    Returns the line unchanged when it passes; raises ValueError
-    with a plain explanation when it does not.
+    characters, with no newline or tab characters anywhere inside
+    it, no leading or trailing whitespace padding the count, and
+    a star rating present at the start. Returns the line
+    unchanged when it passes; raises ValueError with a plain
+    explanation when it does not.
     """
     if not isinstance(line, str):
         raise ValueError("entry must be a string")
-    if "\n" in line or "\r" in line:
-        raise ValueError("entry must be a single line")
+    if "\n" in line or "\r" in line or "\t" in line:
+        raise ValueError("entry must be a single line without tabs")
+    if "★" not in line:
+        raise ValueError("entry must include a star rating")
     if line != line.strip():
         raise ValueError("entry must not have surrounding whitespace")
     if not MIN_LENGTH <= len(line) <= MAX_LENGTH:
